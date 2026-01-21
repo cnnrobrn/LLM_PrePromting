@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Link Generator</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            border: "hsl(240 5.9% 90%)",
+            input: "hsl(240 5.9% 90%)",
+            ring: "hsl(240 5.9% 10%)",
+            background: "hsl(0 0% 100%)",
+            foreground: "hsl(240 10% 3.9%)",
+            primary: {
+              DEFAULT: "hsl(240 5.9% 10%)",
+              foreground: "hsl(0 0% 98%)",
+            },
+            secondary: {
+              DEFAULT: "hsl(240 4.8% 95.9%)",
+              foreground: "hsl(240 5.9% 10%)",
+            },
+            muted: {
+              DEFAULT: "hsl(240 4.8% 95.9%)",
+              foreground: "hsl(240 3.8% 46.1%)",
+            },
+            accent: {
+              DEFAULT: "hsl(240 4.8% 95.9%)",
+              foreground: "hsl(240 5.9% 10%)",
+            },
+            card: {
+              DEFAULT: "hsl(0 0% 100%)",
+              foreground: "hsl(240 10% 3.9%)",
+            },
+          },
+          borderRadius: {
+            lg: "0.5rem",
+            md: "calc(0.5rem - 2px)",
+            sm: "calc(0.5rem - 4px)",
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      background-color: hsl(0 0% 100%);
+      color: hsl(240 10% 3.9%);
+    }
+    textarea {
+      resize: vertical;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin {
+      animation: spin 1s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useCallback } = React;
+
+    const API_BASE = ''; // Use relative URL for same-origin API calls
+
+    const PROVIDERS = [
+      {
+        id: 'claude',
+        name: 'Claude',
+        baseUrl: 'https://claude.ai/new',
+        param: 'q',
+        logo: 'logos/Claude.png',
+      },
+      {
+        id: 'chatgpt',
+        name: 'ChatGPT',
+        baseUrl: 'https://chatgpt.com/',
+        param: 'q',
+        logo: 'logos/ChatGPT.png',
+      },
+      {
+        id: 'grok',
+        name: 'Grok',
+        baseUrl: 'https://grok.com/chat',
+        param: 'q',
+        logo: 'logos/grok.webp',
+      },
+      {
+        id: 'perplexity',
+        name: 'Perplexity',
+        baseUrl: 'https://perplexity.ai/',
+        param: 'q',
+        logo: 'logos/perplexity.webp',
+      },
+    ];
+
+    const generateUrl = (baseUrl, param, prompt) => {
+      const encoded = encodeURIComponent(prompt.trim());
+      return `${baseUrl}?${param}=${encoded}`;
+    };
+
+    const CopyIcon = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+      </svg>
+    );
+
+    const CheckIcon = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    );
+
+    const ExternalLinkIcon = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/>
+        <line x1="10" x2="21" y1="14" y2="3"/>
+      </svg>
+    );
+
+    const LoaderIcon = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="animate-spin">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+      </svg>
+    );
+
+    function ProviderCard({ provider, url, shortUrl, copied, copiedShort, onCopy, onCopyShort }) {
+      const displayUrl = shortUrl || url;
+      const openUrl = shortUrl || url;
+
+      return (
+        <div className="rounded-lg border border-border hover:bg-secondary/50 transition-colors">
+          <div className="flex items-center gap-3 p-3">
+            <div className="flex-shrink-0 w-8 h-8 rounded-md overflow-hidden flex items-center justify-center">
+              <img src={provider.logo} alt={`${provider.name} logo`} className="w-8 h-8 object-contain" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-foreground">{provider.name}</p>
+              {shortUrl ? (
+                <p className="text-xs text-muted-foreground truncate font-mono">{shortUrl}</p>
+              ) : (
+                <p className="text-xs text-muted-foreground truncate">{url}</p>
+              )}
+            </div>
+            <div className="flex gap-1">
+              <button
+                onClick={shortUrl ? onCopyShort : onCopy}
+                className="p-2 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+                aria-label={`Copy ${provider.name} link`}
+              >
+                {(shortUrl ? copiedShort : copied) ? <CheckIcon /> : <CopyIcon />}
+              </button>
+              <a
+                href={openUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+                aria-label={`Open ${provider.name} link in new tab`}
+              >
+                <ExternalLinkIcon />
+              </a>
+            </div>
+          </div>
+          {shortUrl && (
+            <div className="px-3 pb-3 pt-0">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="opacity-60">Direct:</span>
+                <span className="truncate flex-1">{url}</span>
+                <button
+                  onClick={onCopy}
+                  className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+                  aria-label={`Copy direct ${provider.name} link`}
+                >
+                  {copied ? <CheckIcon /> : <CopyIcon />}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function App() {
+      const [prompt, setPrompt] = useState('');
+      const [links, setLinks] = useState({});
+      const [shortLinks, setShortLinks] = useState({});
+      const [copied, setCopied] = useState({});
+      const [copiedShort, setCopiedShort] = useState({});
+      const [generated, setGenerated] = useState(false);
+      const [isLoading, setIsLoading] = useState(false);
+      const [error, setError] = useState(null);
+
+      const handleGenerate = useCallback(async () => {
+        if (!prompt.trim()) return;
+
+        setError(null);
+        setIsLoading(true);
+        setGenerated(false);
+
+        // Generate direct links as fallback
+        const newLinks = {};
+        PROVIDERS.forEach((provider) => {
+          newLinks[provider.id] = generateUrl(provider.baseUrl, provider.param, prompt);
+        });
+        setLinks(newLinks);
+        setCopied({});
+        setCopiedShort({});
+        setShortLinks({});
+
+        try {
+          const response = await fetch(`${API_BASE}/api/shorten`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ prompt: prompt.trim() }),
+          });
+
+          if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.error || 'Failed to create short links');
+          }
+
+          const data = await response.json();
+          const newShortLinks = {};
+          Object.entries(data.links).forEach(([platform, linkData]) => {
+            newShortLinks[platform] = linkData.url;
+          });
+          setShortLinks(newShortLinks);
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setIsLoading(false);
+          setGenerated(true);
+        }
+      }, [prompt]);
+
+      const copyToClipboard = useCallback(async (text) => {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          return true;
+        }
+      }, []);
+
+      const handleCopy = useCallback(async (providerId, url) => {
+        await copyToClipboard(url);
+        setCopied((prev) => ({ ...prev, [providerId]: true }));
+        setTimeout(() => {
+          setCopied((prev) => ({ ...prev, [providerId]: false }));
+        }, 2000);
+      }, [copyToClipboard]);
+
+      const handleCopyShort = useCallback(async (providerId, url) => {
+        await copyToClipboard(url);
+        setCopiedShort((prev) => ({ ...prev, [providerId]: true }));
+        setTimeout(() => {
+          setCopiedShort((prev) => ({ ...prev, [providerId]: false }));
+        }, 2000);
+      }, [copyToClipboard]);
+
+      useEffect(() => {
+        const handleKeyDown = (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            handleGenerate();
+          }
+        };
+        document.addEventListener('keydown', handleKeyDown);
+        return () => document.removeEventListener('keydown', handleKeyDown);
+      }, [handleGenerate]);
+
+      return (
+        <div className="max-w-2xl mx-auto px-4 py-16">
+          <header className="mb-8">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+              Prompt Link Generator
+            </h1>
+            <p className="mt-2 text-muted-foreground">
+              Create shareable links that pre-fill prompts in AI assistants.
+            </p>
+          </header>
+
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="prompt" className="block text-sm font-medium text-foreground mb-2">
+                Prompt
+              </label>
+              <textarea
+                id="prompt"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="Enter your prompt here..."
+                className="w-full min-h-[160px] px-3 py-2 bg-background text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent placeholder:text-muted-foreground"
+              />
+            </div>
+
+            <button
+              onClick={handleGenerate}
+              disabled={!prompt.trim() || isLoading}
+              className="w-full py-2.5 px-4 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+            >
+              {isLoading ? (
+                <>
+                  <LoaderIcon />
+                  <span>Generating...</span>
+                </>
+              ) : (
+                'Generate Links'
+              )}
+            </button>
+
+            {error && (
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                {error}
+              </div>
+            )}
+          </div>
+
+          {generated && Object.keys(links).length > 0 && (
+            <div className="mt-8 space-y-3">
+              {PROVIDERS.map((provider) => (
+                <ProviderCard
+                  key={provider.id}
+                  provider={provider}
+                  url={links[provider.id]}
+                  shortUrl={shortLinks[provider.id]}
+                  copied={copied[provider.id]}
+                  copiedShort={copiedShort[provider.id]}
+                  onCopy={() => handleCopy(provider.id, links[provider.id])}
+                  onCopyShort={() => handleCopyShort(provider.id, shortLinks[provider.id])}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

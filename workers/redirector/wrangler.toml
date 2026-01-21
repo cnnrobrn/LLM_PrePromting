@@ -1,0 +1,21 @@
+name = "llm-url-redirector"
+main = "src/index.js"
+compatibility_date = "2024-01-01"
+
+# Routes for llm-url.com
+# Uncomment and update with your zone ID after DNS is configured
+# routes = [
+#   { pattern = "llm-url.com/*", zone_name = "llm-url.com" }
+# ]
+
+# For local development, you can use a custom domain
+# [env.dev]
+# routes = [{ pattern = "dev.llm-url.com/*", zone_name = "llm-url.com" }]
+
+# KV Namespace binding
+# Create with: wrangler kv:namespace create LINKS_KV
+# Then update the id below
+[[kv_namespaces]]
+binding = "LINKS_KV"
+id = "YOUR_KV_NAMESPACE_ID"
+# preview_id = "YOUR_PREVIEW_KV_NAMESPACE_ID"

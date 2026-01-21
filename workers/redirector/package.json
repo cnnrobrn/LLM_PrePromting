@@ -1,0 +1,20 @@
+{
+  "name": "llm-url-redirector",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker for llm-url.com short link redirects",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "keywords": [
+    "cloudflare",
+    "worker",
+    "url-shortener"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
