@@ -17,5 +17,5 @@ compatibility_date = "2024-01-01"
 # Then update the id below
 [[kv_namespaces]]
 binding = "LINKS_KV"
-id = "YOUR_KV_NAMESPACE_ID"
+id = "8390e397f0e24fae9e838718a62eca48"
 # preview_id = "YOUR_PREVIEW_KV_NAMESPACE_ID"
