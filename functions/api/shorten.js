@@ -92,7 +92,8 @@ export async function onRequestPost(context) {
 
   const trimmedPrompt = prompt.trim();
   const created = new Date().toISOString();
-  const baseUrl = env.SHORT_URL_BASE || 'https://llm-url.com';
+  // Use the request origin so short links work on any domain
+  const origin = new URL(request.url).origin;
   const links = {};
 
   try {
@@ -110,7 +111,7 @@ export async function onRequestPost(context) {
 
       links[platform] = {
         id: code,
-        url: `${baseUrl}/${code}`,
+        url: `${origin}/${code}`,
       };
     }
 

@@ -12,7 +12,3 @@ pages_build_output_dir = "."
 binding = "LINKS_KV"
 id = "8390e397f0e24fae9e838718a62eca48"
 # preview_id = "YOUR_PREVIEW_KV_NAMESPACE_ID"
-
-# Environment variables
-[vars]
-SHORT_URL_BASE = "https://llm-url.com"
