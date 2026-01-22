@@ -2,7 +2,8 @@
 
 ## Context
 
-The Prompt Link Generator has been consolidated into a single Cloudflare Pages project at `prompt-link-generator.pages.dev`. Everything works there:
+The Prompt Link Generator has been consolidated into a single Cloudflare Pages project at `prompt-link-generator.pages.dev`
+. Everything works there:
 - Frontend at `/`
 - API at `/api/shorten`
 - Redirects at `/{code}`

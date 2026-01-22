@@ -1,0 +1,28 @@
+What if you could get a prospect's most trusted advisor to endorse your product?
+
+Apparently, you can.
+
+I built a tool that creates prompt links for Claude, ChatGPT, Grok, and Perplexity.
+
+Here's how it works:
+
+1. Write a prompt about your product, service, or idea
+2. Generate shareable links for each AI platform
+3. Send the link to anyone
+4. They click it, and the AI is already primed with your context
+
+Why this matters:
+
+People are increasingly turning to AI for recommendations, research, and decision-making. A prompt link lets you shape that conversation from the start.
+
+Use cases I'm seeing:
+- Sales teams sending pre-prompted product comparisons
+- Founders sharing investor pitch context
+- Consultants packaging their frameworks
+- Educators distributing lesson starters
+
+The link is short, trackable, and works across all major AI platforms.
+
+Try it: llm-url.com
+
+What would you prompt?

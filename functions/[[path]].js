@@ -13,8 +13,9 @@ export async function onRequest(context) {
   const path = params.path?.join('/') || '';
 
   // Only handle 6-character alphanumeric codes
+  // For all other paths, pass through to static assets
   if (!/^[a-zA-Z0-9]{6}$/.test(path)) {
-    return new Response('Not Found', { status: 404 });
+    return context.next();
   }
 
   // Check for KV binding

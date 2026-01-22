@@ -173,21 +173,6 @@
               </a>
             </div>
           </div>
-          {shortUrl && (
-            <div className="px-3 pb-3 pt-0">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="opacity-60">Direct:</span>
-                <span className="truncate flex-1">{url}</span>
-                <button
-                  onClick={onCopy}
-                  className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
-                  aria-label={`Copy direct ${provider.name} link`}
-                >
-                  {copied ? <CheckIcon /> : <CopyIcon />}
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       );
     }
